@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fotosynthese Quiz - 3 HAVO</title>
+    <style>
+        :root {
+            --primary: #2e7d32; /* Bladgroen */
+            --primary-light: #4caf50;
+            --bg-color: #f1f8e9;
+            --text-color: #333;
+            --white: #ffffff;
+            --error: #d32f2f;
+            --success: #388e3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header met voortgangsbalk */
+        .header {
+            background-color: var(--primary);
+            padding: 20px;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .progress-container {
+            background-color: rgba(255,255,255,0.3);
+            height: 6px;
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .progress-bar {
+            background-color: #a5d6a7; /* Lichtere groen */
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* Quiz Inhoud */
+        .content {
+            padding: 30px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #f9fdf9;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Statussen voor antwoorden */
+        .option-btn.correct {
+            background-color: #e8f5e9 !important;
+            border-color: var(--success) !important;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffebee !important;
+            border-color: var(--error) !important;
+            color: var(--error);
+        }
+
+        /* Feedback blok */
+        .feedback-container {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+            border-left: 5px solid #999;
+            display: none; /* Verborgen tot antwoord */
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-container.success {
+            background-color: #e8f5e9;
+            border-left-color: var(--success);
+        }
+
+        .feedback-container.error {
+            background-color: #ffebee;
+            border-left-color: var(--error);
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* Navigatie */
+        .footer {
+            padding: 20px 30px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            background-color: #fafafa;
+        }
+
+        .next-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none; /* Verborgen tot antwoord */
+        }
+
+        .next-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        /* Resultaat Scherm */
+        .result-screen {
+            text-align: center;
+            display: none;
+            padding: 40px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px auto;
+        }
+
+        .result-msg {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .restart-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Superscript voor formules */
+        sub { vertical-align: sub; font-size: smaller; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header" id="header">
+        <h1>🌱 Fotosynthese Trainer</h1>
+        <div class="subtitle">Biologie - 3 HAVO</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <!-- Quiz Vragen Sectie -->
+    <div id="quiz-screen">
+        <div class="content">
+            <div class="question-text" id="question-text">Laden...</div>
+            <div class="options-grid" id="options-container">
+                <!-- Opties komen hier via JS -->
+            </div>
+
+            <div class="feedback-container" id="feedback-box">
+                <span class="feedback-title" id="feedback-title"></span>
+                <span id="feedback-text"></span>
+            </div>
+        </div>
+        <div class="footer">
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Volgende Vraag</button>
+        </div>
+    </div>
+
+    <!-- Resultaat Sectie -->
+    <div id="result-screen" class="result-screen">
+        <div class="score-circle" id="final-score">0/10</div>
+        <h2>Quiz Afgerond!</h2>
+        <p class="result-msg" id="final-msg">Tekst komt hier.</p>
+        <button class="restart-btn" onclick="restartQuiz()">Opnieuw Oefenen</button>
+    </div>
+</div>
+
+<script>
+    // De vragen data
+    const quizData = [
+        {
+            question: "Waar in de plantencel vindt fotosynthese plaats?",
+            options: ["In de celkern", "In de vacuole", "In de bladgroenkorrels", "In de celwand"],
+            correct: 2, // Index van het goede antwoord (0, 1, 2, of 3)
+            feedback: "Fotosynthese gebeurt alleen in de groene delen van de plant, specifiek in de <b>bladgroenkorrels</b> (chloroplasten). De celkern regelt processen en de vacuole is voor stevigheid."
+        },
+        {
+            question: "Welke stoffen heeft een plant nodig voor fotosynthese (de input)?",
+            options: ["Water en Zuurstof", "Water en Koolstofdioxide", "Glucose en Zuurstof", "Glucose en Koolstofdioxide"],
+            correct: 1,
+            feedback: "De 'ingrediënten' zijn <b>Water</b> (uit de bodem) en <b>Koolstofdioxide</b> (CO<sub>2</sub>, uit de lucht). Zuurstof en Glucose zijn juist het resultaat."
+        },
+        {
+            question: "Wat is de correcte formule voor glucose?",
+            options: ["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>", "H<sub>2</sub>O", "CO<sub>2</sub>", "O<sub>2</sub>"],
+            correct: 0,
+            feedback: "Glucose is een energierijke suiker met de formule <b>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>."
+        },
+        {
+            question: "Welk gas ontstaat er als 'afvalproduct' bij fotosynthese?",
+            options: ["Koolstofdioxide", "Stikstof", "Waterdamp", "Zuurstof"],
+            correct: 3,
+            feedback: "Voor de plant is <b>Zuurstof</b> (O<sub>2</sub>) een afvalproduct dat hij uitscheidt. Gelukkig voor ons, want wij ademen het in!"
+        },
+        {
+            question: "Hoe komt koolstofdioxide (CO<sub>2</sub>) het blad binnen?",
+            options: ["Via de wortels", "Via de houtvaten", "Via de huidmondjes", "Via de bastvaten"],
+            correct: 2,
+            feedback: "Gassen worden uitgewisseld via kleine openingen aan de onderkant van het blad: de <b>huidmondjes</b>."
+        },
+        {
+            question: "Wat gebeurt er met de glucose die niet direct verbruikt wordt?",
+            options: ["Dat wordt uitgeademd", "Dat wordt omgezet in zetmeel", "Dat verdampt via het blad", "Dat wordt omgezet in water"],
+            correct: 1,
+            feedback: "De plant slaat zijn reservevoorraad op. Glucose wordt aan elkaar geregen tot <b>zetmeel</b> (bijv. in aardappels)."
+        },
+        {
+            question: "Waar haalt de plant de energie vandaan om fotosynthese te laten werken?",
+            options: ["Uit de bodem", "Uit meststoffen", "Uit licht", "Uit warmte"],
+            correct: 2,
+            feedback: "De naam zegt het al: <i>Foto</i>synthese. De energie van de <b>zon (licht)</b> wordt vastgelegd in glucose."
+        },
+        {
+            question: "Doet een plant 's nachts aan fotosynthese?",
+            options: ["Ja, maar langzamer", "Nee, want er is geen licht", "Ja, planten werken 24/7", "Nee, hij verliest zijn bladeren"],
+            correct: 1,
+            feedback: "Zonder licht stopt de motor. <b>Nee</b>, 's nachts vindt er geen fotosynthese plaats (wel verbranding!)."
+        },
+        {
+            question: "Welke energierijke omzetting vindt er plaats?",
+            options: ["Chemische energie &rarr; Beweging", "Lichtenergie &rarr; Chemische energie", "Warmte-energie &rarr; Lichtenergie", "Chemische energie &rarr; Lichtenergie"],
+            correct: 1,
+            feedback: "De plant vangt <b>Lichtenergie</b> en stopt dit in de bindingen van het glucosemolecuul. Dit noemen we <b>Chemische energie</b>."
+        },
+        {
+            question: "Waarom noemen we planten 'autotroof'?",
+            options: ["Omdat ze zichzelf kunnen voeden", "Omdat ze automatisch groeien", "Omdat ze andere organismen eten", "Omdat ze auto's als brandstof gebruiken"],
+            correct: 0,
+            feedback: "<i>Auto</i> = zelf, <i>troof</i> = voedend. Planten maken hun eigen brandstof (glucose) en zijn dus <b>zelfvoorzienend</b>."
+        }
+    ];
+
+    // Status Variabelen
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // DOM Elementen
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackBox = document.getElementById('feedback-box');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const finalScore = document.getElementById('final-score');
+    const finalMsg = document.getElementById('final-msg');
+
+    // Initialisatie
+    function initQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizScreen.style.display = 'block';
+        resultScreen.style.display = 'none';
+        renderQuestion();
+    }
+
+    // Vraag Renderen
+    function renderQuestion() {
+        answered = false;
+        const q = quizData[currentQuestionIndex];
+        
+        // Reset UI
+        questionText.innerHTML = q.question;
+        optionsContainer.innerHTML = '';
+        feedbackBox.style.display = 'none';
+        feedbackBox.className = 'feedback-container'; // reset classes
+        nextBtn.style.display = 'none';
+
+        // Update Progress Bar
+        const progress = ((currentQuestionIndex) / quizData.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Render Opties
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    // Antwoord Controleren
+    function checkAnswer(selectedIndex, selectedBtn) {
+        if (answered) return;
+        answered = true;
+
+        const q = quizData[currentQuestionIndex];
+        const buttons = optionsContainer.querySelectorAll('.option-btn');
+        
+        // Disable alle knoppen
+        buttons.forEach(btn => btn.disabled = true);
+
+        const isCorrect = selectedIndex === q.correct;
+
+        if (isCorrect) {
+            score++;
+            selectedBtn.classList.add('correct');
+            showFeedback(true, "Goed gedaan!", q.feedback);
+        } else {
+            selectedBtn.classList.add('wrong');
+            // Highlight het juiste antwoord
+            buttons[q.correct].classList.add('correct');
+            showFeedback(false, "Helaas, dat is niet goed.", q.feedback);
+        }
+
+        // Toon volgende knop
+        nextBtn.style.display = 'block';
+        
+        // Als het de laatste vraag is, verander tekst knop
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.innerText = "Bekijk Resultaat";
+        } else {
+            nextBtn.innerText = "Volgende Vraag";
+        }
+    }
+
+    // Feedback Tonen
+    function showFeedback(isSuccess, title, text) {
+        feedbackBox.style.display = 'block';
+        feedbackBox.classList.add(isSuccess ? 'success' : 'error');
+        feedbackTitle.innerText = title;
+        feedbackText.innerHTML = text;
+    }
+
+    // Volgende Vraag
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            renderQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    // Resultaten Tonen
+    function showResults() {
+        quizScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        progressBar.style.width = '100%';
+
+        finalScore.innerText = `${score}/${quizData.length}`;
+
+        let msg = "";
+        if (score >= 8) {
+            msg = "Fantastisch! Jij bent klaar voor de toets.";
+        } else if (score >= 6) {
+            msg = "Voldoende. Kijk de feedback bij de fouten nog even goed na.";
+        } else {
+            msg = "Blijf nog even oefenen. Lees de feedback goed door!";
+        }
+        finalMsg.innerText = msg;
+    }
+
+    function restartQuiz() {
+        initQuiz();
+    }
+
+    // Start
+    initQuiz();
+
+</script>
+
+</body>
+</html>
